@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Encuesta de atención</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: pícaro, chileno, con cara de trámite serio que se va desarmando
+   IDEA: un ticket de atención al cliente que termina en una cita
+   PICTURE: la tarjeta-ticket misma, con perforación y número de caso
+   COLOUR and TYPE: coral intenso de fondo, ticket blanco, acento amarillo; Archivo Black + Rubik
+   LAYOUT: una columna, un paso a la vez, barra de progreso arriba del ticket */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ff4d6d,#2a0c18);--bg2:light-dark(#ff7a90,#3d1224);
+  --card:light-dark(#ffffff,#1a0a10);--ink:light-dark(#1d0b12,#ffe9ee);
+  --soft:light-dark(#6d4552,#c9a1ad);--line:light-dark(#f1d5dc,#4a2232);
+  --acc:#ffd23f;--hot:light-dark(#e01e4b,#ff5d80);--chip:light-dark(#fff1f4,#2b1119)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at 15% 10%,var(--bg2),transparent 55%),var(--bg);color:var(--ink);font:16px/1.55 Rubik,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;padding:clamp(20px,5vw,56px) 16px}
+.top{width:min(560px,100%);color:#fff;margin-bottom:14px}
+.top small{opacity:.85;font-size:14px}
+.bar{height:8px;background:rgba(255,255,255,.3);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar i{display:block;height:100%;width:0;background:var(--acc);border-radius:99px;transition:width .5s}
+.ticket{width:min(560px,100%);background:var(--card);border-radius:22px;box-shadow:0 24px 60px rgba(60,0,20,.35);position:relative;overflow:hidden}
+.head{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:16px 24px;border-bottom:2px dashed var(--line);font-size:14px;color:var(--soft)}
+.head b{color:var(--hot);font-weight:700}
+.ticket::before,.ticket::after{content:"";position:absolute;top:44px;width:22px;height:22px;border-radius:50%;background:var(--bg)}
+.ticket::before{left:-11px}.ticket::after{right:-11px}
+.body{padding:clamp(22px,5vw,36px);min-height:380px}
+h1,h2{font-family:"Archivo Black",Rubik,sans-serif;font-weight:400;line-height:1.08;text-wrap:balance;margin:0 0 12px}
+h1{font-size:clamp(32px,7vw,46px)}h2{font-size:clamp(24px,5vw,32px)}
+p.sub{color:var(--soft);margin:0 0 22px}
+.step{display:none;animation:in .45s ease}.step.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.step{animation:none}.bar i{transition:none}}
+.hearts{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.hearts button{width:56px;height:56px;border:0;background:var(--chip);border-radius:16px;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
+.hearts button:hover{transform:scale(1.08)}
+.hearts svg{width:30px;height:30px;fill:var(--line);transition:fill .2s}
+.hearts button.lit svg{fill:var(--hot)}
+.say{min-height:52px;font-weight:500;color:var(--hot)}
+.opts{display:grid;gap:10px;margin-bottom:12px}
+.opt{min-height:52px;text-align:left;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--chip);color:var(--ink);font:inherit;cursor:pointer;transition:border-color .2s,background .2s}
+.opt:hover{border-color:var(--hot)}
+.opt.sel{border-color:var(--hot);background:light-dark(#ffe1e8,#3a1220);font-weight:500}
+label{display:block;font-weight:500;margin:0 0 6px}
+input{width:100%;min-height:52px;font:inherit;font-size:17px;padding:12px 16px;border:2px solid var(--line);border-radius:14px;background:var(--chip);color:var(--ink);margin-bottom:16px}
+input:focus,button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.err{color:var(--hot);font-size:14px;min-height:20px;margin:-10px 0 10px}
+.nav{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-top:18px;flex-wrap:wrap}
+.btn{min-height:50px;padding:12px 24px;border-radius:99px;border:0;font:700 16px Rubik,sans-serif;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.go{background:var(--hot);color:#fff}.go:disabled{opacity:.35;cursor:not-allowed}
+.ghost{background:transparent;color:var(--soft);padding-inline:8px}
+.wa{background:#25d366;color:#06301a;width:100%}
+.copy{background:var(--chip);color:var(--ink);border:2px solid var(--line);width:100%}
+.date-zone{position:relative;height:150px;margin-top:8px}
+.date-zone .btn{position:absolute;transition:left .25s,top .25s}
+#yes{left:0;top:20px;font-size:18px;padding-inline:34px}
+#no{left:58%;top:20px;background:var(--chip);color:var(--ink);border:2px solid var(--line)}
+.stamp{display:inline-block;border:3px solid var(--hot);color:var(--hot);font:400 15px "Archivo Black",sans-serif;padding:6px 14px;border-radius:8px;transform:rotate(-4deg);margin-bottom:16px}
+.sum{border-top:2px dashed var(--line);border-bottom:2px dashed var(--line);padding:12px 0;margin:16px 0}
+.sum div{display:flex;justify-content:space-between;gap:16px;padding:5px 0;font-size:15px}
+.sum span:first-child{color:var(--soft)}.sum span:last-child{text-align:right;font-weight:500}
+.fine{font-size:13px;color:var(--soft);margin-top:14px}
+.acts{display:grid;gap:10px}
+.foot{width:min(560px,100%);color:#fff;opacity:.85;font-size:13px;text-align:center;margin-top:16px}
+</style>
+</head>
+<body>
+<div class="top"><small id="stepLbl">Encuesta de satisfacción · 2 minutos</small><div class="bar"><i id="prog"></i></div></div>
+
+<main class="ticket">
+  <div class="head"><span>Comanda <b>#0001</b></span><span id="estado">Estado: abierto</span></div>
+  <div class="body">
+
+    <section class="step on" data-s="0">
+      <h1>Tu opinión nos importa. La tuya, harto.</h1>
+      <p class="sub">Hace poco te atendimos en el bar. Queremos saber cómo lo pasaste, mejorar el servicio y, si se puede, darle seguimiento personalizado a tu caso.</p>
+      <div class="nav"><span class="fine">Respuestas 100% confidenciales (bueno, casi).</span><button class="btn go" data-next>Empezar encuesta</button></div>
+    </section>
+
+    <section class="step" data-s="1">
+      <h2>¿Cómo evaluarías la atención en el bar?</h2>
+      <p class="sub">Siendo 1 «pésima» y 5 «me dejó pensando».</p>
+      <div class="hearts" id="hearts"></div>
+      <div class="say" id="say"></div>
+      <div class="nav"><button class="btn ghost" data-back>Volver</button><button class="btn go" data-next id="n1" disabled>Siguiente</button></div>
+    </section>
+
+    <section class="step" data-s="2">
+      <h2>¿Qué fue lo que más destacarías de la atención en el bar?</h2>
+      <p class="sub">Puedes ser honesto. Nadie va a leer esto. Salvo quien te atendió.</p>
+      <div class="opts" data-q="destaca">
+        <button class="opt">La sonrisa del que atendía</button>
+        <button class="opt">La conversa en la barra, se nota que es seco</button>
+        <button class="opt">Lo atento que fue</button>
+        <button class="opt">Todo. No me hagas elegir.</button>
+      </div>
+      <div class="say" data-say="destaca"></div>
+      <div class="nav"><button class="btn ghost" data-back>Volver</button><button class="btn go" data-next disabled>Siguiente</button></div>
+    </section>
+
+    <section class="step" data-s="3">
+      <h2>¿Recomendarías este bar a un amigo?</h2>
+      <p class="sub">Pregunta estándar de calidad. Pura formalidad.</p>
+      <div class="opts" data-q="recomienda">
+        <button class="opt">Sí, a todos mis amigos</button>
+        <button class="opt">No. Lo quiero solo para mí.</button>
+        <button class="opt">Depende de cómo sigan las cosas</button>
+      </div>
+      <div class="say" data-say="recomienda"></div>
+      <div class="nav"><button class="btn ghost" data-back>Volver</button><button class="btn go" data-next disabled>Siguiente</button></div>
+    </section>
+
+    <section class="step" data-s="4">
+      <h2>Datos para el seguimiento de tu caso</h2>
+      <p class="sub">El que te atendió en la barra necesita contactarte. Prometemos no hacer spam, solo algún «buenos días» de vez en cuando.</p>
+      <label for="nom">¿Cómo te llamas?</label>
+      <input id="nom" autocomplete="given-name" placeholder="Tu nombre">
+      <label for="tel">Tu número</label>
+      <input id="tel" type="tel" inputmode="tel" autocomplete="tel" placeholder="+56 9 1234 5678">
+      <div class="err" id="err"></div>
+      <div class="nav"><button class="btn ghost" data-back>Volver</button><button class="btn go" id="n4">Siguiente</button></div>
+    </section>
+
+    <section class="step" data-s="5">
+      <h2>Última pregunta: ¿aceptarías una reunión de seguimiento presencial?</h2>
+      <p class="sub">Formato: un café, una cerveza o lo que tú quieras. Duración: la que se dé.</p>
+      <div class="date-zone" id="zone">
+        <button class="btn go" id="yes">Sí, salgamos</button>
+        <button class="btn" id="no">No</button>
+      </div>
+      <div class="say" id="noSay"></div>
+    </section>
+
+    <section class="step" data-s="6">
+      <h2>¡Buena! Agendemos.</h2>
+      <p class="sub">¿Qué plan te tinca?</p>
+      <div class="opts" data-q="plan">
+        <button class="opt">Un café tranquilo</button>
+        <button class="opt">Unas cervezas</button>
+        <button class="opt">Comer algo rico</button>
+        <button class="opt">Sorpréndeme</button>
+      </div>
+      <p class="sub" style="margin-top:18px">¿Y cuándo?</p>
+      <div class="opts" data-q="cuando">
+        <button class="opt">Este fin de semana</button>
+        <button class="opt">La próxima semana</button>
+        <button class="opt">Cuando tú digas</button>
+      </div>
+      <div class="nav"><button class="btn ghost" data-back>Volver</button><button class="btn go" data-next id="n6" disabled>Cerrar la cuenta</button></div>
+    </section>
+
+    <section class="step" data-s="7">
+      <span class="stamp">COMANDA CERRADA</span>
+      <h2 id="finT">Gracias por tu tiempo.</h2>
+      <p class="sub">Para que tu respuesta llegue a quien te atendió, envíala con este botón. Es el paso más importante de toda la encuesta.</p>
+      <div class="sum" id="sum"></div>
+      <div class="acts">
+        <a class="btn wa" id="wa" href="#" target="_blank" rel="noopener">Enviar respuestas por WhatsApp</a>
+        <button class="btn copy" id="cp">Copiar respuestas</button>
+      </div>
+      <p class="fine" id="fine"></p>
+    </section>
+
+  </div>
+</main>
+<p class="foot">Encuesta realizada con fines de mejora continua. Y de otros fines.</p>
+
+<script>
+{
+// ── Cambia aquí tu número de WhatsApp (solo dígitos, con código de país)
+const MI_WHATSAPP = "56983222525";
+
+const R = {nota:0,destaca:"",recomienda:"",nombre:"",telefono:"",sale:"",plan:"",cuando:"",intentosNo:0};
+const steps=[...document.querySelectorAll(".step")];
+const labels=["Encuesta de satisfacción · 2 minutos","Pregunta 1 de 5","Pregunta 2 de 5","Pregunta 3 de 5","Pregunta 4 de 5","Pregunta 5 de 5","Coordinando seguimiento","Encuesta completada"];
+let cur=0;
+const show=i=>{steps[cur].classList.remove("on");cur=i;steps[cur].classList.add("on");
+  document.getElementById("prog").style.width=(i/7*100)+"%";
+  document.getElementById("stepLbl").textContent=labels[i];
+  document.getElementById("estado").textContent=i===7?"Estado: cita pendiente":i>=5?"Estado: en escalamiento":"Estado: abierto";
+  if(i===5)resetNo();if(i===7)finish();window.scrollTo({top:0,behavior:"smooth"})};
+document.querySelectorAll("[data-next]").forEach(b=>b.onclick=()=>show(cur+1));
+document.querySelectorAll("[data-back]").forEach(b=>b.onclick=()=>show(cur-1));
+
+// Corazones
+const frases=["Uf. Claramente hay que arreglarlo en persona.","Mmm, tiene potencial. Danos otra oportunidad.","Aceptable. Pero algo nos dice que fue más que eso.","¡Bien! Ya sospechábamos que había química.","Cinco. Anotado. El que te atendió en la barra está sonriendo ahora mismo."];
+const heart='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.3 3 4.5 6.7 4.5c2.1 0 3.6 1.2 5.3 3.1 1.7-1.9 3.2-3.1 5.3-3.1 3.7 0 5.8 3.8 4.3 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+const hz=document.getElementById("hearts");
+hz.innerHTML=[1,2,3,4,5].map(n=>`<button aria-label="${n} de 5">${heart}</button>`).join("");
+const hb=[...hz.children];
+hb.forEach((b,i)=>b.onclick=()=>{R.nota=i+1;hb.forEach((x,j)=>x.classList.toggle("lit",j<=i));
+  document.getElementById("say").textContent=frases[i];document.getElementById("n1").disabled=false});
+
+// Opciones
+const resp={destaca:["Esa sonrisa tiene su efecto, lo sabemos.","Seco para conversar y para otras cosas también.","Es que contigo es fácil ser atento.","Respuesta correcta."],
+  recomienda:["Generoso. Pero ojo, que la atención personalizada es solo para ti.","Celoso. Nos gusta.","Justo. Entonces sigamos para que las cosas sigan bien."]};
+document.querySelectorAll(".opts").forEach(g=>{const q=g.dataset.q,bs=[...g.children];
+  bs.forEach((b,i)=>b.onclick=()=>{bs.forEach(x=>x.classList.remove("sel"));b.classList.add("sel");R[q]=b.textContent;
+    const s=document.querySelector(`[data-say="${q}"]`);if(s&&resp[q])s.textContent=resp[q][i];
+    const nx=g.closest(".step").querySelector("[data-next]");
+    if(q==="plan"||q==="cuando"){document.getElementById("n6").disabled=!(R.plan&&R.cuando)}else if(nx)nx.disabled=false})});
+
+// Datos
+document.getElementById("n4").onclick=()=>{
+  const n=document.getElementById("nom").value.trim(),t=document.getElementById("tel").value.trim(),e=document.getElementById("err");
+  const dig=t.replace(/\D/g,"");
+  if(!n){e.textContent="Necesitamos tu nombre. ¿Cómo te vamos a saludar si no?";return}
+  if(dig.length<8){e.textContent="Ese número se ve incompleto. No te hagas el difícil.";return}
+  e.textContent="";R.nombre=n;R.telefono=t;show(5)};
+
+// El botón "No" que se escapa
+const zone=document.getElementById("zone"),no=document.getElementById("no"),noSay=document.getElementById("noSay");
+const noTxt=["¿Seguro?","Piénsalo bien","Mira que soy simpático","Última oportunidad","Bueno, sí"];
+const noMsg=["Ese botón está en mantención.","Error 404: «no» no encontrado.","El sistema no acepta esa respuesta.","Hasta el botón sabe que quieres decir que sí.","Ya, se rindió el botón. Aprieta."];
+function resetNo(){R.intentosNo=0;no.textContent="No";no.style.left="58%";no.style.top="20px";noSay.textContent="";no.classList.remove("go")}
+function huir(e){
+  if(R.intentosNo>=noTxt.length-1)return;
+  if(e)e.preventDefault();
+  const zw=zone.clientWidth-no.offsetWidth,zh=zone.clientHeight-no.offsetHeight;
+  let x,y,tries=0;do{x=Math.random()*zw;y=Math.random()*zh;tries++}while(tries<20&&x<200&&y<80);
+  no.style.left=x+"px";no.style.top=y+"px";
+  noSay.textContent=noMsg[R.intentosNo];R.intentosNo++;no.textContent=noTxt[R.intentosNo-1];
+  if(R.intentosNo>=noTxt.length-1){no.textContent=noTxt[noTxt.length-1];no.classList.add("go");noSay.textContent=noMsg[noMsg.length-1]}}
+no.addEventListener("mouseenter",()=>huir());
+no.addEventListener("touchstart",huir,{passive:false});
+no.onclick=()=>{if(R.intentosNo>=noTxt.length-1){R.sale="Sí (después de pelearla un rato)";show(6)}else huir()};
+document.getElementById("yes").onclick=()=>{R.sale=R.intentosNo?"Sí (después de dudarlo un poco)":"Sí, a la primera";show(6)};
+
+// Cierre
+function texto(){return["Hola! Respondí tu encuesta de atención del bar 😏","",
+  "Nombre: "+R.nombre,"Número: "+R.telefono,"Evaluación de la atención: "+R.nota+"/5",
+  "Lo que más destaco: "+R.destaca,"¿Te recomendaría?: "+R.recomienda,
+  "¿Salimos?: "+R.sale,"Plan: "+R.plan,"Cuándo: "+R.cuando].join("\n")}
+function finish(){
+  document.getElementById("finT").textContent="Gracias, "+R.nombre+". Tu caso quedó en las mejores manos (las del bar).";
+  const rows=[["Evaluación",R.nota+" de 5"],["Destacas",R.destaca],["¿Recomendarías?",R.recomienda],["Tu número",R.telefono],["¿Salimos?",R.sale],["Plan",R.plan],["Cuándo",R.cuando]];
+  const sum=document.getElementById("sum");sum.textContent="";
+  rows.forEach(([a,b])=>{const d=document.createElement("div"),s1=document.createElement("span"),s2=document.createElement("span");s1.textContent=a;s2.textContent=b;d.append(s1,s2);sum.append(d)});
+  document.getElementById("wa").href="https://wa.me/"+MI_WHATSAPP+"?text="+encodeURIComponent(texto());
+  document.getElementById("fine").textContent="Si el botón no abre WhatsApp, copia las respuestas y mándalas al +"+MI_WHATSAPP.replace(/^(\d{2})(\d)(\d{4})(\d{4})$/,"$1 $2 $3 $4")+".";}
+document.getElementById("cp").onclick=async e=>{try{await navigator.clipboard.writeText(texto());e.target.textContent="¡Copiado!"}catch(_){e.target.textContent="No se pudo copiar"}setTimeout(()=>e.target.textContent="Copiar respuestas",2000)};
+
+show(0);
+}
+</script>
+</body>
+</html>
